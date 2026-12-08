@@ -22,7 +22,8 @@ const authLimiter = rateLimit({
 });
 
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
-app.use("/api/auth", authLimiter, require("./routes/authRoutes"));
+app.use(["/api/auth/login", "/api/auth/register"], authLimiter);
+app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/complaints", require("./routes/complaintRoutes"));
 app.use("/api/admin", require("./routes/adminRoutes"));
 
