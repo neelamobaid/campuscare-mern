@@ -3,9 +3,11 @@ import { useAuth } from "./context/AuthContext";
 import AuthPage from "./pages/AuthPage";
 import StudentLayout from "./components/StudentLayout";
 import Dashboard from "./pages/student/Dashboard";
+import NewComplaint from "./pages/student/NewComplaint";
+import MyComplaints from "./pages/student/MyComplaints";
+import ComplaintDetails from "./pages/student/ComplaintDetails";
 
-// Temporary placeholders until we build these pages
-const Soon = ({ title }) => <h1>{title} (coming next)</h1>;
+
 
 function AdminHome() {
   const { user, logout } = useAuth();
@@ -35,9 +37,9 @@ export default function App() {
 
       <Route path="/student" element={only("student", <StudentLayout />)}>
         <Route index element={<Dashboard />} />
-        <Route path="new" element={<Soon title="Submit complaint" />} />
-        <Route path="complaints" element={<Soon title="My complaints" />} />
-        <Route path="complaints/:id" element={<Soon title="Complaint details" />} />
+        <Route path="new" element={<NewComplaint />} />
+        <Route path="complaints" element={<MyComplaints />} />
+        <Route path="complaints/:id" element={<ComplaintDetails />} />
       </Route>
 
       <Route path="/admin/*" element={only("admin", <AdminHome />)} />
