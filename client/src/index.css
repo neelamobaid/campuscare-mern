@@ -122,3 +122,47 @@ textarea { resize: vertical; }
 .star-btn { background: transparent; padding: 0; border-radius: 0; line-height: 0; }
 .star { color: var(--muted); }
 .star.on { color: #f0b43c; fill: #f0b43c; }
+
+/* ---------- Admin ---------- */
+.content.wide { max-width: none; }
+.tag { margin: -18px 8px 0; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+.success { color: #5ac878; font-size: 14px; margin: 0 0 12px; }
+
+.kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+.kpi { background: var(--surface); border-radius: 12px; border-top: 3px solid var(--muted);
+  padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+.kpi strong { font-size: 32px; }
+
+.charts { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; margin-bottom: 16px; }
+.charts .panel { margin-bottom: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; margin-top: 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;
+  color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--forest); }
+td { padding: 12px; border-bottom: 1px solid var(--forest); vertical-align: middle; }
+tbody tr:hover { background: rgba(46, 70, 43, 0.4); }
+tbody tr:last-child td { border-bottom: 0; }
+
+.filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.search { flex: 1; min-width: 220px; flex-direction: row; align-items: center; gap: 8px;
+  background: var(--surface); border-radius: 8px; padding: 0 12px; border: 1px solid var(--forest); }
+.search input { border: 0; background: transparent; flex: 1; outline: none !important; }
+.filters select { background: var(--surface); }
+
+.two-col { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; align-items: start; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.stack button { align-self: flex-start; }
+.stack select, .stack textarea { width: 100%; }
+
+.role { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.role.admin { background: rgba(125, 100, 142, 0.3); color: #c9b3d8; }
+.role.student { background: rgba(135, 164, 222, 0.18); color: var(--blue); }
+.ghost.small { padding: 6px 12px; font-size: 12px; }
+
+@media (max-width: 900px) {
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .charts, .two-col { grid-template-columns: 1fr; }
+}

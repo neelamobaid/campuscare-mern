@@ -2,25 +2,15 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 import AuthPage from "./pages/AuthPage";
 import StudentLayout from "./components/StudentLayout";
+import AdminLayout from "./components/AdminLayout";
 import Dashboard from "./pages/student/Dashboard";
 import NewComplaint from "./pages/student/NewComplaint";
 import MyComplaints from "./pages/student/MyComplaints";
 import ComplaintDetails from "./pages/student/ComplaintDetails";
-
-
-
-function AdminHome() {
-  const { user, logout } = useAuth();
-  return (
-    <main className="auth">
-      <div className="card">
-        <h1>Admin portal</h1>
-        <p>Hello, {user.name}</p>
-        <button onClick={logout}>Log out</button>
-      </div>
-    </main>
-  );
-}
+import AdminDashboard from "./pages/admin/Dashboard";
+import AdminComplaints from "./pages/admin/Complaints";
+import ComplaintManage from "./pages/admin/ComplaintManage";
+import AdminUsers from "./pages/admin/Users";
 
 export default function App() {
   const { user, loading } = useAuth();
@@ -42,7 +32,13 @@ export default function App() {
         <Route path="complaints/:id" element={<ComplaintDetails />} />
       </Route>
 
-      <Route path="/admin/*" element={only("admin", <AdminHome />)} />
+      <Route path="/admin" element={only("admin", <AdminLayout />)}>
+        <Route index element={<AdminDashboard />} />
+        <Route path="complaints" element={<AdminComplaints />} />
+        <Route path="complaints/:id" element={<ComplaintManage />} />
+        <Route path="users" element={<AdminUsers />} />
+      </Route>
+
       <Route path="*" element={<Navigate to={home} replace />} />
     </Routes>
   );
