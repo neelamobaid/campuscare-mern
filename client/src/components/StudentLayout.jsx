@@ -12,7 +12,7 @@ export default function StudentLayout() {
   const { user, logout } = useAuth();
 
   return (
-    <div className="shell">
+    <div className="shell theme-student">
       <aside className="sidebar">
         <h2 className="brand">CampusCare</h2>
         <nav>

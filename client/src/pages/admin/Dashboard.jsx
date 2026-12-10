@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { RefreshCw } from "lucide-react";
 import {
   PieChart, Pie, Cell, Tooltip, ResponsiveContainer,
   BarChart, Bar, XAxis, YAxis, CartesianGrid
@@ -8,29 +9,44 @@ import api, { errorText } from "../../api";
 import StatusBadge from "../../components/StatusBadge";
 
 const COLORS = {
-  Pending: "#f0b43c",
-  "In Progress": "#87A4DE",
-  Resolved: "#5ac878",
-  Rejected: "#f06e6e"
+  Pending: "#f2cc0c",
+  "In Progress": "#5794f2",
+  Resolved: "#73bf69",
+  Rejected: "#f2495c"
 };
 
 const tip = {
-  contentStyle: { background: "#0E1609", border: "1px solid #2E462B", borderRadius: 8 },
-  itemStyle: { color: "#D5DAE3" }
+  contentStyle: { background: "#181b1f", border: "1px solid #2c3235", borderRadius: 2, fontSize: 12 },
+  itemStyle: { color: "#d8d9da" },
+  labelStyle: { color: "#d8d9da" }
 };
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState(null);
   const [error, setError] = useState("");
+  const [updated, setUpdated] = useState(null);
 
-  useEffect(() => {
+  const load = useCallback(() => {
     api.get("/admin/dashboard")
-      .then((res) => setStats(res.data))
+      .then((res) => {
+        setStats(res.data);
+        setUpdated(new Date());
+        setError("");
+      })
       .catch((err) => setError(errorText(err)));
   }, []);
 
+  // Load now, then refresh every 30 seconds
+  useEffect(() => {
+    load();
+    const timer = setInterval(load, 30000);
+    return () => clearInterval(timer);
+  }, [load]);
+
   if (error) return <p className="error">{error}</p>;
   if (!stats) return <p className="muted">Loading...</p>;
+
+  const pct = (n) => (stats.total ? Math.round((n / stats.total) * 100) : 0);
 
   const statusData = [
     { name: "Pending", value: stats.pending },
@@ -38,76 +54,93 @@ export default function AdminDashboard() {
     { name: "Resolved", value: stats.resolved },
     { name: "Rejected", value: stats.rejected }
   ];
+  const panels = [{ name: "Total", value: stats.total, color: "#d8d9da" }, ...statusData.map((s) => ({ ...s, color: COLORS[s.name] }))];
   const categoryData = stats.categories.map((c) => ({ name: c._id, count: c.count }));
 
   return (
     <>
       <header className="page-head">
         <div>
-          <h1>Overview</h1>
-          <p className="muted">Live complaint statistics across the campus.</p>
+          <h1>Complaints overview</h1>
+          <p className="muted">All categories, all time</p>
+        </div>
+        <div className="toolbar">
+          <span className="live"><i /> Live</span>
+          <span className="muted">Updated {updated.toLocaleTimeString()}</span>
+          <button className="ghost" onClick={load}><RefreshCw size={14} /> Refresh</button>
         </div>
       </header>
 
-      <section className="kpis">
-        <div className="kpi" style={{ borderTopColor: "#D5DAE3" }}>
-          <span className="muted">Total</span>
-          <strong>{stats.total}</strong>
-        </div>
-        {statusData.map((s) => (
-          <div className="kpi" key={s.name} style={{ borderTopColor: COLORS[s.name] }}>
-            <span className="muted">{s.name}</span>
-            <strong>{s.value}</strong>
+      <section className="sp-row">
+        {panels.map((p) => (
+          <div className="sp" key={p.name}>
+            <span className="sp-label">{p.name}</span>
+            <span className="sp-value" style={{ color: p.color }}>{p.value}</span>
+            <div className="sp-bar"><i style={{ width: `${pct(p.value)}%`, background: p.color }} /></div>
           </div>
         ))}
       </section>
 
-      <section className="charts">
-        <div className="panel">
-          <h3>Status distribution</h3>
-          {stats.total === 0 ? <p className="muted">No data yet.</p> : (
-            <ResponsiveContainer width="100%" height={260}>
-              <PieChart>
-                <Pie data={statusData} dataKey="value" nameKey="name" innerRadius={60}
-                  outerRadius={95} paddingAngle={2} stroke="none">
-                  {statusData.map((s) => <Cell key={s.name} fill={COLORS[s.name]} />)}
-                </Pie>
-                <Tooltip {...tip} />
-              </PieChart>
-            </ResponsiveContainer>
-          )}
-          <div className="legend">
-            {statusData.map((s) => (
-              <span key={s.name}><i style={{ background: COLORS[s.name] }} /> {s.name}</span>
-            ))}
+      <section className="gp-grid">
+        <div className="gp">
+          <div className="gp-head">Status distribution</div>
+          <div className="gp-body">
+            {stats.total === 0 ? <p className="muted">No data yet.</p> : (
+              <div className="donut-wrap">
+                <ResponsiveContainer width="100%" height={220}>
+                  <PieChart>
+                    <Pie data={statusData} dataKey="value" nameKey="name" innerRadius={68}
+                      outerRadius={92} paddingAngle={1} stroke="none">
+                      {statusData.map((s) => <Cell key={s.name} fill={COLORS[s.name]} />)}
+                    </Pie>
+                    <Tooltip {...tip} />
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className="donut-center">
+                  <strong>{pct(stats.resolved)}%</strong>
+                  <span>resolved</span>
+                </div>
+              </div>
+            )}
+            <div className="lg">
+              {statusData.map((s) => (
+                <div className="lg-row" key={s.name}>
+                  <span><i style={{ background: COLORS[s.name] }} /> {s.name}</span>
+                  <span>{s.value} <em>{pct(s.value)}%</em></span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
-        <div className="panel">
-          <h3>Complaints by category</h3>
-          {categoryData.length === 0 ? <p className="muted">No data yet.</p> : (
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={categoryData} layout="vertical" margin={{ left: 20 }}>
-                <CartesianGrid stroke="#2E462B" horizontal={false} />
-                <XAxis type="number" allowDecimals={false} stroke="#5C6D5E" />
-                <YAxis type="category" dataKey="name" width={150} stroke="#D5DAE3" fontSize={12} />
-                <Tooltip {...tip} cursor={{ fill: "#2E462B" }} />
-                <Bar dataKey="count" fill="#87A4DE" radius={[0, 6, 6, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          )}
+        <div className="gp">
+          <div className="gp-head">Complaints by category</div>
+          <div className="gp-body">
+            {categoryData.length === 0 ? <p className="muted">No data yet.</p> : (
+              <ResponsiveContainer width="100%" height={Math.max(260, categoryData.length * 44)}>
+                <BarChart data={categoryData} layout="vertical" margin={{ left: 10, right: 20 }}>
+                  <CartesianGrid stroke="#2c3235" strokeDasharray="3 3" horizontal={false} />
+                  <XAxis type="number" allowDecimals={false} stroke="#7e848b" fontSize={11} />
+                  <YAxis type="category" dataKey="name" width={150} stroke="#d8d9da" fontSize={12}
+                    tickLine={false} axisLine={false} />
+                  <Tooltip {...tip} cursor={{ fill: "#22252b" }} />
+                  <Bar dataKey="count" fill="#5794f2" barSize={14} radius={[0, 2, 2, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+          </div>
         </div>
       </section>
 
-      <section className="panel">
-        <div className="section-head">
-          <h3>Recent complaints</h3>
+      <section className="gp">
+        <div className="gp-head">
+          <span>Recent complaints</span>
           <Link to="/admin/complaints">View all</Link>
         </div>
         <div className="table-wrap">
           <table>
             <thead>
-              <tr><th>ID</th><th>Title</th><th>Student</th><th>Category</th><th>Status</th></tr>
+              <tr><th>ID</th><th>Title</th><th>Student</th><th>Category</th><th>Status</th><th>Created</th></tr>
             </thead>
             <tbody>
               {stats.recentComplaints.map((c) => (
@@ -117,6 +150,7 @@ export default function AdminDashboard() {
                   <td>{c.student?.name}</td>
                   <td>{c.category}</td>
                   <td><StatusBadge status={c.status} /></td>
+                  <td className="muted">{new Date(c.createdAt).toLocaleDateString()}</td>
                 </tr>
               ))}
             </tbody>
